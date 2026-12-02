@@ -211,6 +211,14 @@
 		fetchTenants(searchInput.value.trim());
 	}
 
+	searchInput.addEventListener("input", () => {
+    	clearTimeout(searchDebounceTimer);
+
+    	searchDebounceTimer = setTimeout(() => {
+        	fetchTenants(searchInput.value.trim());
+    	}, 300);
+	});
+
 	searchTenants();
   </script>
 {% endblock content %}
