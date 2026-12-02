@@ -57,4 +57,5 @@ urlpatterns = [
         name="delete_menuCategory",
     ),
     path("api/tenant/", views.get_tenants_json, name="get_tenants_json"),
+	path("api/<int:tenant>/menu-item"),
 ]

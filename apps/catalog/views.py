@@ -25,7 +25,7 @@ def show_catalog_tenant(request, tenant_id):
 
 def show_tenant_manage(request, tenant_id):
     tenant = get_object_or_404(Tenant, pk=tenant_id)
-    menuItems = MenuItem.objects.filter(tenantId=tenant.pk)
+    menuItems = MenuItem.objects.filter(tenantId=tenant.pk).order_by('name').values()
     menuCategories = MenuCategory.objects.filter(tenantId=tenant.pk)
 
     context = {"tenant": tenant, "menu_items": menuItems, "categories": menuCategories}
@@ -143,3 +143,11 @@ def get_tenants_json(request):
 
     tenants_json = serializers.serialize("json", tenants)
     return HttpResponse(tenants_json, content_type="application/json")
+
+def get_tenant_menuItem_json(request, tenant_id):
+    menuItems = MenuItem.objects.filter(tenantId = tenant_id)
+    menuItems_json = serializers.serialize("json", menuItems)
+    return HttpResponse(menuItems_json, content_typ="application/json")
+
+def get_tenant_menuCategory_json(request, tenant_id):
+	menuCategorys = MenuCategory.objects.filter(tenantId = tenant_id)
