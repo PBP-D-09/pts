@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.response import Response
@@ -11,6 +12,7 @@ from rest_framework.response import Response
 
 from . import models
 from . import serializers
+from apps.accounts.permissions import IsTenant
 
 @api_view(["GET"])
 def get_tenantCuisine_api(request):
@@ -37,3 +39,51 @@ def get_menuCategory_api(request, tenant_id):
 	menuCategories = models.MenuCategory.objects.filter(tenantId = tenant_id)
 	serializer = serializers.MenuCategorySerializer(menuCategories, many=True, context={"request": request})
 	return Response(serializer.data)
+
+@api_view(["POST", "PATCH", "DELETE"])
+@authentication_classes([IsTenant])
+def manage_menuItem_api(request, menuItem_id=None):
+	if request.method == "POST":
+		serializer = serializers.MenuItemSerializer(data=request.data, context={"request": request})
+		serializer.is_valid(raise_exception=True)
+		serializer.save()
+		return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+	menuItem = get_object_or_404(models.MenuItem, pk=menuItem_id)
+
+	if request.method == "PATCH":
+		serializer = serializers.MenuItemSerializer(
+			menuItem, data=request.data,
+			partial=request.method == "PATCH",
+			context={"request": request},
+		)
+		serializer.is_valid(raise_exception=True)
+		serializer.save()
+		return Response(serializer.data)
+
+	menuItem.delete()
+	return Response(status=status.HTTP_204_NO_CONTENT)
+
+@api_view(["POST", "PATCH", "DELETE"])
+@authentication_classes([IsTenant])
+def manage_menuCategory_api(request, menuCategory_id=None):
+	if request.method == "POST":
+		serializer = serializers.MenuCategorySerializer(data=request.data, context={"request": request})
+		serializer.is_valid(raise_exception=True)
+		serializer.save()
+		return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+	menuItem = get_object_or_404(models.MenuCategory, pk=menuCategory_id)
+
+	if request.method == "PATCH":
+		serializer = serializers.MenuCategorySerializer(
+			menuItem, data=request.data,
+			partial=request.method == "PATCH",
+			context={"request": request},
+		)
+		serializer.is_valid(raise_exception=True)
+		serializer.save()
+		return Response(serializer.data)
+
+	menuItem.delete()
+	return Response(status=status.HTTP_204_NO_CONTENT)
