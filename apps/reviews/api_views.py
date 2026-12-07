@@ -10,16 +10,21 @@ from rest_framework.decorators import (
     authentication_classes,
     permission_classes,
 )
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+
+from apps.catalog.models import MenuItem
 
 from . import selectors, services
 from .forms import ReviewFilterForm
 from .integration import resolve_menu
 from .models import HelpfulVote, Review
 from .permissions import IsCustomerForReviewWrites
-from .serializers import ReviewSerializer, ReviewWriteSerializer
-
+from .serializers import (
+    ReviewMenuChoiceSerializer,
+    ReviewSerializer,
+    ReviewWriteSerializer,
+)
 
 PAGE_SIZE = 4
 MAX_REVIEW_ID = 9223372036854775807
@@ -66,6 +71,21 @@ def _filter_errors(form):
         field: [str(error) for error in errors]
         for field, errors in form.errors.items()
     }
+
+
+@api_view(["GET"])
+@authentication_classes([TokenAuthentication])
+@permission_classes([AllowAny])
+def review_menu_choices_api(request):
+    menus = MenuItem.objects.select_related("tenantId").order_by("name", "pk")
+    page = Paginator(menus, 20).get_page(request.query_params.get("page"))
+    return Response(
+        {
+            "next": page.next_page_number() if page.has_next() else None,
+            "previous": page.previous_page_number() if page.has_previous() else None,
+            "results": ReviewMenuChoiceSerializer(page.object_list, many=True).data,
+        }
+    )
 
 
 @api_view(["GET", "POST"])

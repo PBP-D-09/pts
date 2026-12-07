@@ -6,9 +6,9 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from rest_framework.test import APIClient
 from PIL import Image
 from rest_framework.authtoken.models import Token
+from rest_framework.test import APIClient
 
 from apps.accounts.models import Tenant
 from apps.catalog.models import MenuItem
@@ -109,6 +109,33 @@ class ReviewsApiTests(TestCase):
             subtotal=menu.price,
         )
         return order
+
+    def test_public_menu_choices_use_live_catalog_uuids_and_paginate(self):
+        MenuItem.objects.bulk_create(
+            [MenuItem(name=f"Snack {index:02}", price=10000) for index in range(20)]
+        )
+        url = reverse("reviews_api:menu-choices")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["results"]), 20)
+        self.assertEqual(response.data["next"], 2)
+        self.assertIsNone(response.data["previous"])
+        self.assertIn(
+            {
+                "uuid": self.menu_uuid,
+                "name": self.menu.name,
+                "tenant": self.tenant.name,
+            },
+            self.client.get(url, {"page": 2}).data["results"],
+        )
+        self.assertIn(
+            {
+                "uuid": str(self.other_menu.pk),
+                "name": self.other_menu.name,
+                "tenant": "",
+            },
+            response.data["results"],
+        )
 
     def test_guest_can_read_list_and_detail_but_mutations_require_token(self):
         review = Review.objects.create(
