@@ -15,28 +15,42 @@ from . import serializers
 from apps.accounts.permissions import IsTenant
 
 @api_view(["GET"])
-def get_tenantCuisine_api(request):
+def get_tenantCuisine_api(request, tenantCuisine_id=None):
 	tenantCuisines = models.TenantCuisine.objects.all()
 	serializer = serializers.TenantCuisineSerializer(tenantCuisines, many=True, context={"request": request})
 	return Response(serializer.data)
 
 @api_view(["GET"])
-def get_allergenIngredient_api(request):
+def get_allergenIngredient_api(request, allergenIngredient_id=None):
 	allergenIngredients = models.AllergenIngredient.objects.all()
 	serializer = serializers.TenantCuisineSerializer(allergenIngredients, many=True, context={"request": request})
 	return Response(serializer.data)
 
 @api_view(["GET"])
 @authentication_classes([SessionAuthentication])
-def get_menuItem_api(request, tenant_id):
+def get_menuItem_api(request, tenant_id, menuItem_id=None):
+
 	menuItems = models.MenuItem.objects.filter(tenantId = tenant_id)
+
+	if menuItem_id:
+		menuItem = get_object_or_404(menuItems, id=menuItem_id)
+		serializer = serializers.MenuItemSerializer(menuItem, context={"request": request})
+		return Response(serializer.data)
+
 	serializer = serializers.MenuItemSerializer(menuItems, many=True, context={"request": request})
 	return Response(serializer.data)
 
 @api_view(["GET"])
 @authentication_classes([SessionAuthentication])
-def get_menuCategory_api(request, tenant_id):
+def get_menuCategory_api(request, tenant_id, menuCategory_id=None):
+
 	menuCategories = models.MenuCategory.objects.filter(tenantId = tenant_id)
+	
+	if menuCategory_id:
+		menuCategory = get_object_or_404(menuCategories, id=menuCategory_id)
+		serializer = serializers.MenuCategorySerializer(menuCategory, context={"request": request})
+		return Response(serializer.data)
+
 	serializer = serializers.MenuCategorySerializer(menuCategories, many=True, context={"request": request})
 	return Response(serializer.data)
 
