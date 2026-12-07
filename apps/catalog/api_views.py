@@ -1,4 +1,6 @@
 from django.shortcuts import get_object_or_404
+from apps.accounts.models import Tenant
+from apps.accounts.serializers import TenantSerializer
 from rest_framework import status
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.response import Response
@@ -15,13 +17,25 @@ from . import serializers
 from apps.accounts.permissions import IsTenant
 
 @api_view(["GET"])
-def get_tenantCuisine_api(request, tenantCuisine_id=None):
+def get_tenant_api(request, tenant_id=None):
+	tenants = Tenant.objects.all()
+
+	if tenant_id:
+		tenant = get_object_or_404(tenants, pk=tenant_id)
+		serializer = TenantSerializer(tenant, context={"request": request})
+		return Response(serializer.data)
+
+	serializer = TenantSerializer(tenants, many=True, context={"request": request})
+	return Response(serializer.data)
+
+@api_view(["GET"])
+def get_tenantCuisine_api(request):
 	tenantCuisines = models.TenantCuisine.objects.all()
 	serializer = serializers.TenantCuisineSerializer(tenantCuisines, many=True, context={"request": request})
 	return Response(serializer.data)
 
 @api_view(["GET"])
-def get_allergenIngredient_api(request, allergenIngredient_id=None):
+def get_allergenIngredient_api(request):
 	allergenIngredients = models.AllergenIngredient.objects.all()
 	serializer = serializers.TenantCuisineSerializer(allergenIngredients, many=True, context={"request": request})
 	return Response(serializer.data)
