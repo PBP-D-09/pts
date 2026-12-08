@@ -1,11 +1,21 @@
 from rest_framework import serializers
 
+from apps.catalog.models import MenuItem
+
 from .models import Review
 from .selectors import sentiment
 
-
 MAX_PHOTO_SIZE = 5 * 1024 * 1024
 ALLOWED_PHOTO_EXTENSIONS = {"jpg", "jpeg", "png"}
+
+
+class ReviewMenuChoiceSerializer(serializers.ModelSerializer):
+    uuid = serializers.UUIDField(source="pk", read_only=True)
+    tenant = serializers.CharField(source="tenantId.name", default="", read_only=True)
+
+    class Meta:
+        model = MenuItem
+        fields = ["uuid", "name", "tenant"]
 
 
 class ReviewWriteSerializer(serializers.Serializer):
