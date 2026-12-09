@@ -17,6 +17,7 @@ from . import serializers
 from apps.accounts.permissions import IsTenant
 
 @api_view(["GET"])
+@permission_classes([AllowAny])
 def get_tenant_api(request, tenant_id=None):
 	tenants = Tenant.objects.all()
 
@@ -29,15 +30,17 @@ def get_tenant_api(request, tenant_id=None):
 	return Response(serializer.data)
 
 @api_view(["GET"])
+@permission_classes([AllowAny])
 def get_tenantCuisine_api(request):
 	tenantCuisines = models.TenantCuisine.objects.all()
 	serializer = serializers.TenantCuisineSerializer(tenantCuisines, many=True, context={"request": request})
 	return Response(serializer.data)
 
 @api_view(["GET"])
+@permission_classes([AllowAny])
 def get_allergenIngredient_api(request):
 	allergenIngredients = models.AllergenIngredient.objects.all()
-	serializer = serializers.TenantCuisineSerializer(allergenIngredients, many=True, context={"request": request})
+	serializer = serializers.AllergenIngredientSerializer(allergenIngredients, many=True, context={"request": request})
 	return Response(serializer.data)
 
 @api_view(["GET"])
@@ -69,7 +72,7 @@ def get_menuCategory_api(request, tenant_id, menuCategory_id=None):
 	return Response(serializer.data)
 
 @api_view(["POST", "PATCH", "DELETE"])
-@authentication_classes([IsTenant])
+@permission_classes([IsTenant])
 def manage_menuItem_api(request, menuItem_id=None):
 	if request.method == "POST":
 		serializer = serializers.MenuItemSerializer(data=request.data, context={"request": request})
@@ -93,7 +96,7 @@ def manage_menuItem_api(request, menuItem_id=None):
 	return Response(status=status.HTTP_204_NO_CONTENT)
 
 @api_view(["POST", "PATCH", "DELETE"])
-@authentication_classes([IsTenant])
+@permission_classes([IsTenant])
 def manage_menuCategory_api(request, menuCategory_id=None):
 	if request.method == "POST":
 		serializer = serializers.MenuCategorySerializer(data=request.data, context={"request": request})
