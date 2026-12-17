@@ -12,9 +12,9 @@ urlpatterns = [
 	path("tenants/<int:tenant_id>/menu-category/", views.get_menuCategory_api, name="get_menuCategory_api"),
 	path("tenants/<int:tenant_id>/menu-category/<int:menuCategory_id>/", views.get_menuCategory_api, name="get_menuCategory_api"),
 	path("tenants/menu-item/save/", views.manage_menuItem_api, name="add_menuItem_api"),
-	path("tenants/menu-item/<uuid:menuItem_id>/save", views.manage_menuItem_api, name="update_menuItem_api"),
-	path("tenants/menu-item/<uuid:menuIitem_id>/delete", views.manage_menuItem_api, name="delete_menuItem_api"),
+	path("tenants/menu-item/<uuid:menuItem_id>/save/", views.manage_menuItem_api, name="update_menuItem_api"),
+	path("tenants/menu-item/<uuid:menuItem_id>/delete/", views.manage_menuItem_api, name="delete_menuItem_api"),
 	path("tenants/menu-category/save/", views.manage_menuCategory_api, name="add_menuCateogry_api"),
-	path("tenants/menu-category/<int:menuCategory_id>/save", views.manage_menuCategory_api, name="update_menuCategory_api"),
-	path("tenants/menu-category/<int:menuCategory_id>/delete", views.manage_menuCategory_api, name="delete_menuCategory_api")
+	path("tenants/menu-category/<int:menuCategory_id>/save/", views.manage_menuCategory_api, name="update_menuCategory_api"),
+	path("tenants/menu-category/<int:menuCategory_id>/delete/", views.manage_menuCategory_api, name="delete_menuCategory_api")
 ]

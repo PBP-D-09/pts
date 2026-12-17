@@ -20,14 +20,30 @@ from apps.accounts.permissions import IsTenant
 @permission_classes([AllowAny])
 def get_tenant_api(request, tenant_id=None):
 	tenants = Tenant.objects.all()
+	 
+	owners = [tenant.owner for tenant in tenants]
 
 	if tenant_id:
 		tenant = get_object_or_404(tenants, pk=tenant_id)
+		owner = get_object_or_404(owners, pk=tenant.owner)
 		serializer = TenantSerializer(tenant, context={"request": request})
-		return Response(serializer.data)
+		return Response({
+			"id": owner,
+			"data": serializer.data,
+			})
 
 	serializer = TenantSerializer(tenants, many=True, context={"request": request})
-	return Response(serializer.data)
+
+	data = [
+    	{
+        	"tenant_id": tenant.id,
+        	"owner_id": tenant.owner_id,
+        	**tenant_data,
+    	}
+    	for tenant, tenant_data in zip(tenants, serializer.data)
+	]
+
+	return Response(data)
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
@@ -44,7 +60,7 @@ def get_allergenIngredient_api(request):
 	return Response(serializer.data)
 
 @api_view(["GET"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication])
 def get_menuItem_api(request, tenant_id, menuItem_id=None):
 
 	menuItems = models.MenuItem.objects.filter(tenantId = tenant_id)
@@ -58,7 +74,7 @@ def get_menuItem_api(request, tenant_id, menuItem_id=None):
 	return Response(serializer.data)
 
 @api_view(["GET"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication])
 def get_menuCategory_api(request, tenant_id, menuCategory_id=None):
 
 	menuCategories = models.MenuCategory.objects.filter(tenantId = tenant_id)
@@ -104,11 +120,11 @@ def manage_menuCategory_api(request, menuCategory_id=None):
 		serializer.save()
 		return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-	menuItem = get_object_or_404(models.MenuCategory, pk=menuCategory_id)
+	menuCategory = get_object_or_404(models.MenuCategory, pk=menuCategory_id)
 
 	if request.method == "PATCH":
 		serializer = serializers.MenuCategorySerializer(
-			menuItem, data=request.data,
+			menuCategory, data=request.data,
 			partial=request.method == "PATCH",
 			context={"request": request},
 		)
@@ -116,5 +132,5 @@ def manage_menuCategory_api(request, menuCategory_id=None):
 		serializer.save()
 		return Response(serializer.data)
 
-	menuItem.delete()
+	menuCategory.delete()
 	return Response(status=status.HTTP_204_NO_CONTENT)
