@@ -3,7 +3,7 @@ from . import models
 
 class MenuItemSerializer(serializers.ModelSerializer):
 	class Meta:
-		model: models.MenuItem
+		model = models.MenuItem
 		fields = [
 			"id", "tenantId", "name",
 			"description", "photo", "category",
@@ -13,9 +13,9 @@ class MenuItemSerializer(serializers.ModelSerializer):
 
 class MenuCategorySerializer(serializers.ModelSerializer):
 	class Meta:
-		model: models.MenuCategory
+		model = models.MenuCategory
 		fields = [
-			"id", "name"
+			"id", "tenantId", "name"
 		]
 		read_only_fields = ["id"]
 

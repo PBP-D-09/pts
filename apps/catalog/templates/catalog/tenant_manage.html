@@ -113,7 +113,7 @@
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {% for item in menu_items %}
             <div class="relative">
-              <a href="{% url 'catalog:edit_menuItem_form' item.pk %}"
+              <a href="{% url 'catalog:edit_menuItem_form' item.id %}"
                  class="block rounded-xl transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-orange-500">
                 <article class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md">
                   <div class="relative h-48 w-full overflow-hidden bg-orange-50">
@@ -156,7 +156,7 @@
               <button type="button"
                       class="absolute right-3 top-3 z-10 rounded-lg bg-white/95 p-2 text-red-600 shadow-sm transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500"
                       aria-label="Delete {{ item.name }}"
-                      data-delete-url="{% url 'catalog:delete_menuItem' item.pk %}"
+                      data-delete-url="{% url 'catalog:delete_menuItem' item.id %}"
                       data-delete-name="{{ item.name }}"
                       data-delete-type="item">
                 <svg xmlns="http://www.w3.org/2000/svg"

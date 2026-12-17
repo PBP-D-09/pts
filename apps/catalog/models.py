@@ -48,7 +48,7 @@ class MenuItem(models.Model):
         blank=True,
         null=True,
     )
-    allergen_info = models.TextField(default="no allergen information listed")
+    allergen_info = models.TextField(default="no allergen information listed", blank=True, null=True)
     vegetarian = models.BooleanField(default=False)
     price = models.IntegerField()
 
